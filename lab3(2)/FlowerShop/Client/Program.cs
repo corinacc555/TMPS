@@ -10,18 +10,22 @@ namespace FlowerShop.Client;
 
 public static class Program
 {
+    private const string YesAnswer = "da";
+
     public static void Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
         PrintTitle("FLORĂRIA - Structural Design Patterns");
 
         OrderFacade orderFacade = CreateOrderFacade();
 
-        PrintTitle("Comanda 1: trandafiri + panglică + felicitare");
-        PlaceOrder(orderFacade, CreateRoseOrder(), "str. Ștefan cel Mare 1, Chișinău");
+        BouquetCreator creator = ChooseBouquetCreator();
+        IBouquet bouquet = AddExtras(creator.CreateBouquet());
+        string address = AskAddress();
 
-        PrintTitle("Comanda 2: lalele + hârtie de ambalaj + panglică");
-        PlaceOrder(orderFacade, CreateTulipOrder(), "bd. Dacia 10, Chișinău");
+        PrintTitle("Plasarea comenzii");
+        PlaceOrder(orderFacade, bouquet, address);
     }
 
     // Asamblează Facade-ul și îi dă subsistemele (plata prin Adapter).
@@ -31,25 +35,63 @@ public static class Program
         return new OrderFacade(payment, new ConsoleReceiptPrinter(), new CourierDeliveryService());
     }
 
-    // Factory Method creează buchetul, Decoratorii adaugă extra-uri.
-    private static IBouquet CreateRoseOrder()
+    // Factory Method: utilizatorul alege ce fabrică de buchete se folosește.
+    private static BouquetCreator ChooseBouquetCreator()
     {
-        BouquetCreator creator = new RoseBouquetCreator();
-        IBouquet bouquet = creator.CreateBouquet();
-        return new GiftCardDecorator(new RibbonDecorator(bouquet));
+        while (true)
+        {
+            PrintBouquetMenu();
+            string? choice = Console.ReadLine();
+
+            if (choice == "1") return new RoseBouquetCreator();
+            if (choice == "2") return new TulipBouquetCreator();
+
+            Console.WriteLine("[!] Opțiune invalidă, încearcă din nou.");
+        }
     }
 
-    private static IBouquet CreateTulipOrder()
+    private static void PrintBouquetMenu()
     {
-        BouquetCreator creator = new TulipBouquetCreator();
-        IBouquet bouquet = creator.CreateBouquet();
-        return new RibbonDecorator(new WrappingPaperDecorator(bouquet));
+        Console.WriteLine("Alege buchetul:");
+        Console.WriteLine("1 - Trandafiri (350 lei)");
+        Console.WriteLine("2 - Lalele (300 lei)");
+        Console.Write("> ");
     }
 
+    // Decorator: fiecare extra ales împachetează buchetul de până acum.
+    private static IBouquet AddExtras(IBouquet bouquet)
+    {
+        if (AskYesNo("Adaugi panglică (+10 lei)?")) bouquet = new RibbonDecorator(bouquet);
+        if (AskYesNo("Adaugi felicitare (+5 lei)?")) bouquet = new GiftCardDecorator(bouquet);
+        if (AskYesNo("Adaugi hârtie de ambalaj (+15 lei)?")) bouquet = new WrappingPaperDecorator(bouquet);
+        return bouquet;
+    }
+
+    private static bool AskYesNo(string question)
+    {
+        Console.Write($"{question} (da/nu) > ");
+        string? answer = Console.ReadLine();
+        return answer?.Trim().ToLower() == YesAnswer;
+    }
+
+    private static string AskAddress()
+    {
+        while (true)
+        {
+            Console.Write("Adresa de livrare > ");
+            string? address = Console.ReadLine();
+
+            if (!string.IsNullOrWhiteSpace(address)) return address.Trim();
+
+            Console.WriteLine("[!] Adresa nu poate fi goală.");
+        }
+    }
+
+    // Facade: o singură apelare plasează toată comanda.
     private static void PlaceOrder(OrderFacade orderFacade, IBouquet bouquet, string address)
     {
         bool success = orderFacade.PlaceOrder(bouquet, address);
-        Console.WriteLine(success ? "   Rezultat: comanda a fost plasată cu succes." : "   Rezultat: plata a eșuat.");
+        Console.WriteLine(success ? "Rezultat: comanda a fost plasată cu succes." : "Rezultat: plata a eșuat.");
     }
 
     private static void PrintTitle(string title)

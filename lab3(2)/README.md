@@ -31,7 +31,7 @@ Din folderul `lab3(2)`:
 
 ```bash
 dotnet build                     # compilează tot
-dotnet run --project FlowerShop  # rulează demo-ul
+dotnet run --project FlowerShop  # rulează programul (interactiv)
 dotnet test                      # rulează toate testele (o singură comandă)
 ```
 

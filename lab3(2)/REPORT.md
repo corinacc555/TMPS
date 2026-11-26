@@ -23,23 +23,29 @@ Program (client)
        -> IDeliveryService.Schedule()
 ```
 
-Output-ul demo-ului (`dotnet run --project FlowerShop`):
+Programul este interactiv: utilizatorul alege buchetul, extra-urile și adresa.
+Exemplu de rulare (`dotnet run --project FlowerShop`):
 
 ```text
 === FLORĂRIA - Structural Design Patterns ===
+Alege buchetul:
+1 - Trandafiri (350 lei)
+2 - Lalele (300 lei)
+> 1
+Adaugi panglică (+10 lei)? (da/nu) > da
+Adaugi felicitare (+5 lei)? (da/nu) > nu
+Adaugi hârtie de ambalaj (+15 lei)? (da/nu) > da
+Adresa de livrare > str. Ștefan cel Mare 1
 
-=== Comanda 1: trandafiri + panglică + felicitare ===
-   [OldBankGateway] Debitat 36500 bani (MDL).
-   [Bon] Buchet de 7 trandafiri + panglică + felicitare -> 365 lei
-   [Livrare] Curierul va livra comanda la adresa: str. Ștefan cel Mare 1, Chișinău
-   Rezultat: comanda a fost plasată cu succes.
-
-=== Comanda 2: lalele + hârtie de ambalaj + panglică ===
-   [OldBankGateway] Debitat 32500 bani (MDL).
-   [Bon] Buchet de 15 lalele + hârtie de ambalaj + panglică -> 325 lei
-   [Livrare] Curierul va livra comanda la adresa: bd. Dacia 10, Chișinău
-   Rezultat: comanda a fost plasată cu succes.
+=== Plasarea comenzii ===
+   [OldBankGateway] Debitat 37500 bani (MDL).
+   [Bon] Buchet de 7 trandafiri + panglică + hârtie de ambalaj -> 375 lei
+   [Livrare] Curierul va livra comanda la adresa: str. Ștefan cel Mare 1
+Rezultat: comanda a fost plasată cu succes.
 ```
+
+Extra-urile alese sunt aplicate la runtime, câte un decorator pentru fiecare răspuns „da”
+(metoda `AddExtras` din [Program.cs](FlowerShop/Client/Program.cs)).
 
 ### Privire de ansamblu asupra pattern-urilor structurale
 
